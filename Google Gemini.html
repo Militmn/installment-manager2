@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم مدیریت اقساط</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Persian Datepicker Files -->
+    <link rel="stylesheet" href="https://unpkg.com/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css"/>
+    <script src="https://unpkg.com/jquery@3.5.1/dist/jquery.min.js"></script>
+    <script src="https://unpkg.com/persian-date@1.1.0/dist/persian-date.min.js"></script>
+    <script src="https://unpkg.com/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-100">
+
+    <div id="app" class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-20 bg-white shadow-lg flex flex-col items-center justify-between py-6">
+            <div>
+                <div class="text-indigo-600 font-bold text-2xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                </div>
+                <nav class="flex flex-col items-center space-y-6 mt-8">
+                    <a href="#" data-view="dashboard" class="sidebar-icon p-3 rounded-xl bg-indigo-100 text-indigo-600" title="داشبورد">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+                    </a>
+                    <a href="#" data-view="customers" class="sidebar-icon p-3 rounded-xl text-slate-500 hover:bg-indigo-50" title="مشتریان">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M15 21a6 6 0 00-9-5.197M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    </a>
+                     <a href="#" data-view="suppliers" class="sidebar-icon p-3 rounded-xl text-slate-500 hover:bg-indigo-50" title="تامین‌کنندگان">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                    </a>
+                    <a href="#" data-view="sales" class="sidebar-icon p-3 rounded-xl text-slate-500 hover:bg-indigo-50" title="فروش جدید">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01M12 6v-1m0-1V4m0 2.01v.01M12 18v-2m0-2v-2m0-2v-2m0-2V8m0 0h.01M12 5V4m0 1h.01M12 19v-1m0-1v-1m0-1v-1m0-1v-1m-1-5h.01M11 14h.01M10 14h.01M9 14h.01M13 14h.01M14 14h.01M15 14h.01M12 14h.01M12 3v1m0 16v1m4-17h-8a2 2 0 00-2 2v14a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2z" /></svg>
+                    </a>
+                </nav>
+            </div>
+            <div>
+                 <a href="#" data-view="settings" class="sidebar-icon p-3 rounded-xl text-slate-500 hover:bg-indigo-50" title="تنظیمات">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-8 overflow-y-auto">
+            
+            <!-- Dashboard View -->
+            <div id="dashboard-view">
+                <h1 class="text-3xl font-bold text-slate-800">داشبورد</h1>
+                <p class="text-slate-500 mt-1">نمای کلی از وضعیت کسب و کار شما</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+                    <div id="db-active-customers-card" class="bg-white p-6 rounded-2xl shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md transition">
+                        <div>
+                            <p class="text-slate-500 text-sm">مشتریان فعال</p>
+                            <p id="db-active-customers" class="text-2xl font-bold text-slate-800">۰</p>
+                        </div>
+                        <div class="bg-blue-100 text-blue-600 p-3 rounded-full">
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.653-.28-1.25-1.457-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.653.28-1.25 1.457-1.857M12 12a3 3 0 100-6 3 3 0 000 6z" /></svg>
+                        </div>
+                    </div>
+                    <div id="db-supplier-debt-card" class="bg-white p-6 rounded-2xl shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md transition">
+                        <div>
+                            <p class="text-slate-500 text-sm">بدهی سررسید شده به تامین‌کنندگان</p>
+                            <p id="db-supplier-debt" class="text-2xl font-bold text-slate-800">۰</p>
+                        </div>
+                        <div class="bg-yellow-100 text-yellow-600 p-3 rounded-full">
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                        </div>
+                    </div>
+                    <div id="db-total-unpaid-amount-card" class="bg-white p-6 rounded-2xl shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md transition">
+                        <div>
+                            <p class="text-slate-500 text-sm">اقساط معوق مشتریان</p>
+                            <p id="db-total-unpaid-amount" class="text-2xl font-bold text-red-600">۰</p>
+                        </div>
+                        <div class="bg-red-100 text-red-600 p-3 rounded-full">
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                    </div>
+                    <div id="db-total-receipts-card" class="bg-white p-6 rounded-2xl shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md transition">
+                        <div>
+                            <p class="text-slate-500 text-sm">دریافتی کل</p>
+                            <p id="db-total-receipts" class="text-2xl font-bold text-green-600">۰</p>
+                        </div>
+                        <div class="bg-green-100 text-green-600 p-3 rounded-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01" /></svg>
+                        </div>
+                    </div>
+                    <div id="db-total-supplier-payments-card" class="bg-white p-6 rounded-2xl shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md transition">
+                        <div>
+                            <p class="text-slate-500 text-sm">پرداختی کل به تامین‌کنندگان</p>
+                            <p id="db-total-supplier-payments" class="text-2xl font-bold text-purple-600">۰</p>
+                        </div>
+                        <div class="bg-purple-100 text-purple-600 p-3 rounded-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 11V9a2 2 0 00-2-2m2 4v4m0 0v2m0-2h2m-2 0H9m12-7a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm">
+                        <h2 class="text-xl font-bold text-slate-800">اقساط ۷ روز آینده</h2>
+                        <div id="db-due-next-week-list" class="mt-4 space-y-3 max-h-48 overflow-y-auto"></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm">
+                        <h2 class="text-xl font-bold text-slate-800">مشتریان در آستانه جریمه سنگین</h2>
+                        <div id="db-penalty-warning-list" class="mt-4 space-y-3 max-h-48 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers View -->
+            <div id="customers-view" class="hidden">
+                 <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-800">مدیریت مشتریان</h1>
+                        <p class="text-slate-500 mt-1">لیست مشتریان و وضعیت آن‌ها</p>
+                    </div>
+                    <button id="add-customer-btn" class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-indigo-700 transition">افزودن مشتری جدید</button>
+                </div>
+
+                <div class="mt-8 bg-white p-2 rounded-2xl shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right">
+                            <thead class="border-b-2 border-slate-100">
+                                <tr>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">نام و نام خانوادگی</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">شماره تماس</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">وضعیت</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">تعداد قرارداد فعال</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customers-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Suppliers View -->
+            <div id="suppliers-view" class="hidden">
+                 <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-800">مدیریت تامین‌کنندگان</h1>
+                        <p class="text-slate-500 mt-1">لیست تامین‌کنندگان مالی شما</p>
+                    </div>
+                    <button id="add-supplier-btn" class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-indigo-700 transition">افزودن تامین‌کننده</button>
+                </div>
+
+                <div class="mt-8 bg-white p-2 rounded-2xl shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right">
+                            <thead class="border-b-2 border-slate-100">
+                                <tr>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">نام تامین‌کننده</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">کل سرمایه</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">تعداد قراردادها</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="suppliers-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Supplier Details View -->
+            <div id="supplier-details-view" class="hidden">
+                 <div class="flex justify-between items-center">
+                    <div>
+                        <h1 id="supplier-details-name" class="text-3xl font-bold text-slate-800"></h1>
+                        <button id="back-to-suppliers-btn" class="text-sm text-indigo-600 hover:underline mt-1"> &larr; بازگشت به لیست تامین‌کنندگان </button>
+                    </div>
+                    <div>
+                        <button id="edit-supplier-btn-details" class="bg-slate-600 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-slate-700 transition">ویرایش</button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm">
+                        <p class="text-slate-500 text-sm">تعداد کل مشتریان</p>
+                        <p id="sd-total-customers" class="text-2xl font-bold text-slate-800">۰</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm">
+                        <p class="text-slate-500 text-sm">مشتریان فعال</p>
+                        <p id="sd-active-customers" class="text-2xl font-bold text-blue-600">۰</p>
+                    </div>
+                     <div class="bg-white p-6 rounded-2xl shadow-sm">
+                        <p class="text-slate-500 text-sm">مشتریان تسویه شده</p>
+                        <p id="sd-settled-customers" class="text-2xl font-bold text-green-600">۰</p>
+                    </div>
+                     <div class="bg-white p-6 rounded-2xl shadow-sm">
+                        <p class="text-slate-500 text-sm">کل اقساط وصول شده</p>
+                        <p id="sd-total-collected" class="text-2xl font-bold text-indigo-600">۰</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-white p-2 rounded-2xl shadow-sm">
+                    <div class="flex justify-between items-center p-4">
+                        <h2 class="text-xl font-bold text-slate-800">لیست مشتریان این تامین‌کننده</h2>
+                        <div>
+                             <label for="supplier-customer-sort" class="text-sm font-medium text-slate-600">مرتب‌سازی:</label>
+                            <select id="supplier-customer-sort" class="ml-2 p-2 border border-slate-300 rounded-lg text-sm">
+                                <option value="name">بر اساس نام</option>
+                                <option value="dueDate">نزدیک‌ترین تاریخ قسط</option>
+                                <option value="balance">بیشترین مانده</option>
+                                <option value="overdue">بیشترین معوقی</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right">
+                            <thead class="border-b-2 border-slate-100">
+                                <tr>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">نام مشتری</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">مجموع قرارداد(ها)</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">مجموع پرداختی</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">مانده کل</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500">وضعیت</th>
+                                    <th class="p-4 text-sm font-semibold text-slate-500"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="supplier-customers-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- New Sale View -->
+            <div id="sales-view" class="hidden">
+                <h1 class="text-3xl font-bold text-slate-800">ثبت فروش جدید</h1>
+                <p class="text-slate-500 mt-1">اطلاعات فروش اقساطی جدید را وارد کنید</p>
+
+                <div class="mt-8 bg-white p-8 rounded-2xl shadow-sm max-w-3xl mx-auto">
+                    <form id="new-sale-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="sale-customer" class="block text-sm font-medium text-slate-700 mb-1">انتخاب مشتری</label>
+                            <select id="sale-customer" required class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"></select>
+                        </div>
+                        <div id="new-customer-fields" class="hidden md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                             <div>
+                                <label for="new-customer-name" class="block text-sm font-medium text-slate-700 mb-1">نام مشتری جدید</label>
+                                <input type="text" id="new-customer-name" placeholder="نام و نام خانوادگی" class="w-full p-3 border border-slate-300 rounded-lg">
+                            </div>
+                             <div>
+                                <label for="new-customer-phone" class="block text-sm font-medium text-slate-700 mb-1">شماره تماس مشتری جدید</label>
+                                <input type="tel" id="new-customer-phone" placeholder="شماره تماس" class="w-full p-3 border border-slate-300 rounded-lg">
+                            </div>
+                        </div>
+                         <div>
+                            <label for="sale-supplier" class="block text-sm font-medium text-slate-700 mb-1">انتخاب تامین‌کننده</label>
+                            <select id="sale-supplier" required class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"></select>
+                        </div>
+                        <div>
+                            <label for="sale-principal" class="block text-sm font-medium text-slate-700 mb-1">مبلغ اصلی فاکتور (تومان)</label>
+                            <input type="number" id="sale-principal" required placeholder="مثلا: 10000000" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                        </div>
+                        <div>
+                            <label for="sale-months" class="block text-sm font-medium text-slate-700 mb-1">تعداد ماه‌ها</label>
+                            <input type="number" id="sale-months" required placeholder="مثلا: 5" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                        </div>
+                        <div>
+                            <label for="sale-start-date" class="block text-sm font-medium text-slate-700 mb-1">تاریخ خرید</label>
+                            <input type="text" id="sale-start-date" required class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition persian-datepicker">
+                        </div>
+                        <div class="md:col-span-2">
+                             <button type="button" id="calculate-installments-btn" class="w-full bg-slate-600 text-white px-5 py-3 rounded-xl font-semibold hover:bg-slate-700 transition">محاسبه و پیش‌نمایش اقساط</button>
+                        </div>
+                    </form>
+                    
+                    <div id="sale-preview" class="mt-8 hidden">
+                        <h3 class="font-bold text-lg">پیش‌نمایش جدول اقساط</h3>
+                        <div class="mt-4 border rounded-lg p-4 bg-slate-50">
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <p>مبلغ کل: <strong id="preview-total-amount" class="font-bold"></strong></p>
+                                <p>مبلغ هر قسط: <strong id="preview-installment-amount" class="font-bold"></strong></p>
+                                <p>کل سود: <strong id="preview-total-profit" class="font-bold"></strong></p>
+                                <p>تعداد اقساط: <strong id="preview-months" class="font-bold"></strong></p>
+                            </div>
+                            <div id="preview-table-container" class="mt-4 max-h-60 overflow-y-auto"></div>
+                        </div>
+                        <button id="save-sale-btn" class="mt-6 w-full bg-indigo-600 text-white px-5 py-3 rounded-xl font-semibold hover:bg-indigo-700 transition">ثبت نهایی فروش</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="hidden">
+                <h1 class="text-3xl font-bold text-slate-800">تنظیمات و مدیریت داده‌ها</h1>
+                <p class="text-slate-500 mt-1">از اطلاعات خود پشتیبان تهیه کرده یا اطلاعات قبلی را بازیابی کنید.</p>
+
+                <div class="mt-8 bg-white p-6 rounded-2xl shadow-sm max-w-2xl">
+                    <h2 class="text-xl font-bold text-slate-800">پشتیبان‌گیری و بازیابی</h2>
+                    <p class="text-sm text-slate-600 mt-2">
+                        شما می‌توانید تمام اطلاعات برنامه (مشتریان، تامین‌کنندگان، قراردادها و پرداخت‌ها) را در یک فایل روی کامپیوتر خود ذخیره کنید. این کار برای پشتیبان‌گیری یا انتقال اطلاعات به یک دستگاه دیگر مفید است.
+                    </p>
+                    <div class="mt-6 flex flex-col md:flex-row gap-4">
+                        <button id="export-data-btn" class="flex-1 bg-green-600 text-white px-5 py-3 rounded-xl font-semibold hover:bg-green-700 transition flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                              <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                            <span>ذخیره پشتیبان (خروجی)</span>
+                        </button>
+                        <button id="import-data-btn" class="flex-1 bg-blue-600 text-white px-5 py-3 rounded-xl font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-2">
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                              <path d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4z" />
+                              <path fill-rule="evenodd" d="M3 8h14v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm5 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" clip-rule="evenodd" />
+                            </svg>
+                            <span>بازیابی از فایل (ورودی)</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-red-600 mt-4 font-semibold">توجه: بازیابی اطلاعات از یک فایل، تمام اطلاعات فعلی برنامه را پاک کرده و اطلاعات فایل پشتیبان را جایگزین آن می‌کند. لطفا قبل از این کار، از اطلاعات فعلی خود یک نسخه پشتیبان تهیه کنید.</p>
+                </div>
+                 <div class="mt-8 bg-white p-6 rounded-2xl shadow-sm max-w-2xl">
+                    <h2 class="text-xl font-bold text-slate-800">پاکسازی داده‌ها</h2>
+                    <p class="text-sm text-slate-600 mt-2">
+                       این عملیات به صورت هوشمند پایگاه داده شما را بررسی کرده و اطلاعات اضافی را حذف می‌کند. این موارد شامل قراردادهای متصل به مشتریان یا تامین‌کنندگان حذف شده، و همچنین پرداخت‌های مرتبط با آن قراردادها می‌باشد. اجرای این عملیات به حفظ سلامت و دقت داده‌های شما کمک می‌کند.
+                    </p>
+                    <div class="mt-6">
+                        <button id="clean-data-btn" class="bg-red-600 text-white px-5 py-3 rounded-xl font-semibold hover:bg-red-700 transition flex items-center justify-center gap-2">
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                              <path fill-rule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm14 1a1 1 0 11-2 0 1 1 0 012 0zM2 13a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2v-2zm14 1a1 1 0 11-2 0 1 1 0 012 0z" clip-rule="evenodd" />
+                            </svg>
+                            <span>شروع پاکسازی</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="add-customer-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-md m-auto mt-20">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold">افزودن مشتری جدید</h2>
+                <button data-close-modal="add-customer-modal" class="text-slate-500 hover:text-slate-800">&times;</button>
+            </div>
+            <form id="add-customer-form" class="mt-6 space-y-4">
+                <div>
+                    <label for="customer-name" class="block text-sm font-medium text-slate-700 mb-1">نام و نام خانوادگی</label>
+                    <input type="text" id="customer-name" required class="w-full p-3 border border-slate-300 rounded-lg">
+                </div>
+                <div>
+                    <label for="customer-phone" class="block text-sm font-medium text-slate-700 mb-1">شماره تماس</label>
+                    <input type="tel" id="customer-phone" required class="w-full p-3 border border-slate-300 rounded-lg">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 transition">ذخیره مشتری</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="add-supplier-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-md m-auto mt-20">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold">افزودن تامین‌کننده جدید</h2>
+                <button data-close-modal="add-supplier-modal" class="text-slate-500 hover:text-slate-800">&times;</button>
+            </div>
+            <form id="add-supplier-form" class="mt-6 space-y-4">
+                <div>
+                    <label for="supplier-name" class="block text-sm font-medium text-slate-700 mb-1">نام تامین‌کننده</label>
+                    <input type="text" id="supplier-name" required class="w-full p-3 border border-slate-300 rounded-lg">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 transition">ذخیره</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="edit-supplier-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-md m-auto mt-20">
+             <h2 class="text-xl font-bold">ویرایش تامین‌کننده</h2>
+             <form id="edit-supplier-form" class="mt-6 space-y-4">
+                <input type="hidden" id="edit-supplier-id">
+                <div>
+                    <label for="edit-supplier-name" class="block text-sm font-medium text-slate-700 mb-1">نام تامین‌کننده</label>
+                    <input type="text" id="edit-supplier-name" required class="w-full p-3 border border-slate-300 rounded-lg">
+                </div>
+                 <div>
+                    <label for="edit-supplier-capital" class="block text-sm font-medium text-slate-700 mb-1">سرمایه کل (تومان)</label>
+                    <input type="number" id="edit-supplier-capital" required class="w-full p-3 border border-slate-300 rounded-lg">
+                </div>
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 transition">ذخیره تغییرات</button>
+                    <button type="button" data-close-modal="edit-supplier-modal" class="flex-1 bg-slate-200 text-slate-700 py-3 rounded-xl font-semibold hover:bg-slate-300 transition">انصراف</button>
+                </div>
+             </form>
+        </div>
+    </div>
+    
+    <div id="customer-details-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-5xl m-auto mt-10">
+            <div class="flex justify-between items-center">
+                <h2 id="modal-customer-name" class="text-2xl font-bold"></h2>
+                <button data-close-modal="customer-details-modal" class="text-slate-500 hover:text-slate-800 text-2xl">&times;</button>
+            </div>
+            <div id="modal-customer-details" class="mt-6"></div>
+        </div>
+    </div>
+
+    <div id="payment-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-md m-auto mt-20">
+             <h2 class="text-xl font-bold">ثبت پرداخت قسط</h2>
+             <p id="payment-modal-info" class="text-sm text-slate-500 mt-1"></p>
+             <form id="payment-form" class="mt-6 space-y-4">
+                <input type="hidden" id="payment-sale-id">
+                <input type="hidden" id="payment-installment-index">
+                <div>
+                    <label for="payment-date" class="block text-sm font-medium text-slate-700 mb-1">تاریخ پرداخت</label>
+                    <input type="text" id="payment-date" required class="w-full p-3 border border-slate-300 rounded-lg persian-datepicker">
+                </div>
+                <div>
+                    <label for="payment-amount" class="block text-sm font-medium text-slate-700 mb-1">مبلغ پرداختی (تومان)</label>
+                    <input type="number" id="payment-amount" class="w-full p-3 border border-slate-300 rounded-lg">
+                </div>
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition">ثبت پرداخت</button>
+                    <button type="button" data-close-modal="payment-modal" class="flex-1 bg-slate-200 text-slate-700 py-3 rounded-xl font-semibold hover:bg-slate-300 transition">انصراف</button>
+                </div>
+             </form>
+        </div>
+    </div>
+    
+    <div id="early-payoff-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-md m-auto mt-20">
+             <h2 class="text-xl font-bold">تسویه زودتر از موعد</h2>
+             <div class="mt-4 text-center bg-indigo-50 p-6 rounded-lg">
+                <p class="text-slate-600">مبلغ نهایی برای تسویه حساب:</p>
+                <p id="early-payoff-amount" class="text-3xl font-bold text-indigo-600 my-2"></p>
+                <p class="text-xs text-slate-500">این مبلغ با حذف سود ماه‌های آینده محاسبه شده است.</p>
+             </div>
+             <form id="early-payoff-form" class="mt-6 space-y-4">
+                <input type="hidden" id="early-payoff-sale-id">
+                <div>
+                    <label for="early-payoff-date" class="block text-sm font-medium text-slate-700 mb-1">تاریخ تسویه</hlabel>
+                    <input type="text" id="early-payoff-date" required class="w-full p-3 border border-slate-300 rounded-lg persian-datepicker">
+                </div>
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 transition">ثبت تسویه</button>
+                    <button type="button" data-close-modal="early-payoff-modal" class="flex-1 bg-slate-200 text-slate-700 py-3 rounded-xl font-semibold hover:bg-slate-300 transition">انصراف</button>
+                </div>
+             </form>
+        </div>
+    </div>
+    
+    <div id="due-to-supplier-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-3xl m-auto mt-10">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold"></h2>
+                <button data-close-modal="due-to-supplier-modal" class="text-slate-500 hover:text-slate-800 text-2xl">&times;</button>
+            </div>
+            <div id="due-to-supplier-list-container" class="mt-6 space-y-4 max-h-[70vh] overflow-y-auto"></div>
+        </div>
+    </div>
+    
+    <div id="overdue-customers-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-2xl m-auto mt-10">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold"></h2>
+                <button data-close-modal="overdue-customers-modal" class="text-slate-500 hover:text-slate-800 text-2xl">&times;</button>
+            </div>
+            <div id="overdue-customers-list-container" class="mt-6 space-y-3 max-h-[70vh] overflow-y-auto"></div>
+        </div>
+    </div>
+    
+    <div id="active-customers-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-2xl m-auto mt-10">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold"></h2>
+                <button data-close-modal="active-customers-modal" class="text-slate-500 hover:text-slate-800 text-2xl">&times;</button>
+            </div>
+            <div id="active-customers-list-container" class="mt-6 space-y-3 max-h-[70vh] overflow-y-auto"></div>
+        </div>
+    </div>
+    
+    <div id="total-receipts-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-3xl m-auto mt-10">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold"></h2>
+                <button data-close-modal="total-receipts-modal" class="text-slate-500 hover:text-slate-800 text-2xl">&times;</button>
+            </div>
+            <div id="total-receipts-list-container" class="mt-6 space-y-2 max-h-[70vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="total-supplier-payments-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-3xl m-auto mt-10">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold"></h2>
+                <button data-close-modal="total-supplier-payments-modal" class="text-slate-500 hover:text-slate-800 text-2xl">&times;</button>
+            </div>
+            <div id="total-supplier-payments-list-container" class="mt-6 space-y-4 max-h-[70vh] overflow-y-auto"></div>
+        </div>
+    </div>
+    
+    <div id="edit-sale-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-md m-auto mt-20">
+             <h2 class="text-xl font-bold">ویرایش قرارداد</h2>
+             <form id="edit-sale-form" class="mt-6 space-y-4">
+                <input type="hidden" id="edit-sale-id">
+                 <div>
+                    <label for="edit-sale-supplier" class="block text-sm font-medium text-slate-700 mb-1">تامین‌کننده</label>
+                    <select id="edit-sale-supplier" required class="w-full p-3 border border-slate-300 rounded-lg"></select>
+                </div>
+                <div>
+                    <label for="edit-sale-principal" class="block text-sm font-medium text-slate-700 mb-1">مبلغ اصلی فاکتور (تومان)</label>
+                    <input type="number" id="edit-sale-principal" required class="w-full p-3 border border-slate-300 rounded-lg">
+                </div>
+                <div>
+                    <label for="edit-sale-months" class="block text-sm font-medium text-slate-700 mb-1">تعداد ماه‌ها</label>
+                    <input type="number" id="edit-sale-months" required class="w-full p-3 border border-slate-300 rounded-lg">
+                </div>
+                 <div>
+                    <label for="edit-sale-start-date" class="block text-sm font-medium text-slate-700 mb-1">تاریخ خرید</label>
+                    <input type="text" id="edit-sale-start-date" required class="w-full p-3 border border-slate-300 rounded-lg persian-datepicker">
+                </div>
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 transition">ذخیره تغییرات</button>
+                    <button type="button" data-close-modal="edit-sale-modal" class="flex-1 bg-slate-200 text-slate-700 py-3 rounded-xl font-semibold hover:bg-slate-300 transition">انصراف</button>
+                </div>
+             </form>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-sm m-auto mt-20 text-center">
+            <h2 class="text-xl font-bold text-slate-800">تایید عملیات</h2>
+            <p id="confirm-modal-message" class="text-slate-600 my-4"></p>
+            <div class="flex space-x-4 space-x-reverse">
+                <button id="confirm-modal-yes" class="flex-1 bg-red-600 text-white py-3 rounded-xl font-semibold hover:bg-red-700 transition">بله، حذف کن</button>
+                <button id="confirm-modal-no" class="flex-1 bg-slate-200 text-slate-700 py-3 rounded-xl font-semibold hover:bg-slate-300 transition">خیر</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="paid-to-supplier-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-md m-auto mt-20">
+             <h2 class="text-xl font-bold">تایید پرداخت به تامین‌کننده</h2>
+             <div id="paid-to-supplier-modal-info" class="text-sm text-slate-600 mt-2 space-y-1 bg-slate-50 p-3 rounded-lg"></div>
+             <form id="paid-to-supplier-form" class="mt-6 space-y-4">
+                <input type="hidden" id="paid-to-supplier-sale-id">
+                <input type="hidden" id="paid-to-supplier-installment-index">
+                <div>
+                    <label for="paid-to-supplier-date" class="block text-sm font-medium text-slate-700 mb-1">تاریخ پرداخت</label>
+                    <input type="text" id="paid-to-supplier-date" required class="w-full p-3 border border-slate-300 rounded-lg persian-datepicker">
+                </div>
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition">تایید پرداخت</button>
+                    <button type="button" data-close-modal="paid-to-supplier-modal" class="flex-1 bg-slate-200 text-slate-700 py-3 rounded-xl font-semibold hover:bg-slate-300 transition">انصراف</button>
+                </div>
+             </form>
+        </div>
+    </div>
+
+    <div id="gemini-modal" class="modal">
+        <div class="modal-content bg-white p-8 rounded-2xl shadow-xl w-full max-w-lg m-auto mt-20">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold text-indigo-600 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12.965 2.138a.75.75 0 00-1.033.918l1.021 3.828-3.828-1.021a.75.75 0 00-.918 1.033L12 10.75V12c0 .69.56 1.25 1.25 1.25h1.25l3.862 3.862a.75.75 0 00.918-1.033l-1.021-3.828 3.828 1.021a.75.75 0 001.033-.918L13.25 12h-1.25a.25.25 0 01-.25-.25v-1.138l1.215-3.644zM4.035 13.035a.75.75 0 00-1.07-1.07l-2.83 2.83a.75.75 0 000 1.07l2.83 2.83a.75.75 0 101.07-1.07L2.17 16.5l1.865-1.865z"/></svg>
+                    <span>دستیار هوشمند Gemini</span>
+                </h2>
+                <button data-close-modal="gemini-modal" class="text-slate-500 hover:text-slate-800 text-2xl">&times;</button>
+            </div>
+            <div id="gemini-modal-body" class="mt-4">
+                <div id="gemini-loader" class="hidden loader"></div>
+                <div id="gemini-content">
+                    <p class="text-sm text-slate-600 mb-2">متن پیامک پیشنهادی:</p>
+                    <textarea id="gemini-response-text" rows="5" class="w-full p-3 border border-slate-300 rounded-lg bg-slate-50"></textarea>
+                    <div id="gemini-error" class="text-red-500 text-sm mt-2 hidden"></div>
+                </div>
+            </div>
+            <div class="mt-4 flex gap-4">
+                <button id="copy-gemini-btn" class="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700 transition">کپی متن</button>
+                <button id="regenerate-gemini-btn" class="flex-1 bg-slate-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-slate-600 transition">تولید مجدد</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="print-area" class="hidden"></div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
+
